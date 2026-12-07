@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="把长文本分块生成可扫描的 A4 二维码 PDF；上传 PDF 后自动识别二维码并还原文本。全程在浏览器本地完成。"
+    />
+    <meta name="theme-color" content="#f6f4ef" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111827'/%3E%3Cpath fill='%23f6f4ef' d='M7 7h7v7H7zm11 0h7v7h-7zM7 18h7v7H7zm12.5 2.5H22V23h-2.5zm4.5 0h2v2h-2zM18 24.5h3.5V28H18z'/%3E%3C/svg%3E"
+    />
+    <title>QR A4 · 长文本二维码打印</title>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="QR A4 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img">
+            <path
+              d="M3 3h8v8H3zm2 2v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm9-2h3v3h-3zm5 0h2v2h-2zm-5 5h2v2h-2zm4 1h3v4h-3zm-5 3h4v2h-4z"
+            />
+          </svg>
+        </span>
+        <span>QR A4</span>
+      </a>
+      <div class="local-badge"><span class="dot"></span>100% 本地处理</div>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">TEXT → PAPER → TEXT</p>
+        <h1>把长文本，印成<br /><em>能扫回来的纸。</em></h1>
+        <p class="lede">
+          自动分块、编号、校验，按 A4 排版生成二维码 PDF。需要时再上传 PDF，按块还原成完整原文。
+          PGP message block、日志、配置、任意 UTF-8 文本都可以。
+        </p>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="功能切换">
+        <button
+          class="tab is-active"
+          id="tab-encode"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-encode"
+          data-tab="encode"
+        >
+          <span class="tab-index">01</span>
+          生成 A4 PDF
+        </button>
+        <button
+          class="tab"
+          id="tab-decode"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-decode"
+          data-tab="decode"
+        >
+          <span class="tab-index">02</span>
+          识别 PDF
+        </button>
+      </div>
+
+      <section id="panel-encode" class="panel" role="tabpanel" aria-labelledby="tab-encode">
+        <div class="workspace encode-layout">
+          <div class="card form-card">
+            <div class="card-heading">
+              <div>
+                <p class="kicker">INPUT</p>
+                <h2>粘贴文本</h2>
+              </div>
+              <button class="ghost small" id="clear-text" type="button">清空</button>
+            </div>
+
+            <label class="sr-only" for="text-input">要编码的文本</label>
+            <textarea
+              id="text-input"
+              spellcheck="false"
+              placeholder="-----BEGIN PGP MESSAGE-----&#10;&#10;在这里粘贴长文本…"
+            ></textarea>
+            <div class="textarea-meta">
+              <span id="char-count">0 字符</span>
+              <span id="byte-count">0 B</span>
+              <span id="block-hint">自动分块</span>
+            </div>
+
+            <div class="options">
+              <label class="field">
+                <span>每页版式</span>
+                <select id="layout">
+                  <option value="auto" selected>自动（优先保证可扫）</option>
+                  <option value="2x2">2 × 2 · 大码</option>
+                  <option value="3x3">3 × 3 · 均衡</option>
+                  <option value="4x4">4 × 4 · 紧凑</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>每码数据量</span>
+                <select id="chunk-size">
+                  <option value="1200">约 1.2 KB</option>
+                  <option value="1800" selected>约 1.8 KB</option>
+                  <option value="2200">约 2.2 KB</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>纠错级别</span>
+                <select id="ecc">
+                  <option value="L">L · 7%</option>
+                  <option value="M" selected>M · 15%</option>
+                  <option value="Q">Q · 25%</option>
+                  <option value="H">H · 30%</option>
+                </select>
+              </label>
+            </div>
+
+            <button class="primary" id="generate" type="button">
+              <span>生成并下载 PDF</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 2v10m0 0 4-4m-4 4L6 8M3 15v2h14v-2" />
+              </svg>
+            </button>
+            <p class="fine-print">
+              文本不会离开浏览器。二维码内含块序号与 CRC 校验，缺块或损坏会被检测出来。
+            </p>
+            <div id="gen-status" class="status" hidden></div>
+          </div>
+
+          <div class="card preview-card">
+            <div class="card-heading preview-heading">
+              <div>
+                <p class="kicker">A4 PREVIEW</p>
+                <h2>版面预览</h2>
+              </div>
+              <span id="preview-summary" class="summary-pill">等待输入</span>
+            </div>
+            <div id="preview" class="preview"></div>
+            <div id="empty-preview" class="empty-state">
+              <span class="empty-glyph" aria-hidden="true">▦</span>
+              <p>生成后在这里预览每一页</p>
+              <p class="muted">页数会随文本长度自动增加</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-decode" class="panel" role="tabpanel" aria-labelledby="tab-decode" hidden>
+        <div class="workspace decode-layout">
+          <div class="card form-card">
+            <div class="card-heading">
+              <div>
+                <p class="kicker">SCAN</p>
+                <h2>上传 PDF</h2>
+              </div>
+            </div>
+
+            <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="选择 PDF 文件">
+              <input id="pdf-input" type="file" accept="application/pdf,.pdf" hidden />
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 16V4m0 0 4 4m-4-4L8 8M4 15v4h16v-4" />
+                </svg>
+              </span>
+              <p><strong>选择或拖入 PDF</strong></p>
+              <p class="muted">支持数字版 PDF、扫描件、拍照导出的 PDF</p>
+            </div>
+
+            <div id="file-info" class="file-info" hidden>
+              <div class="file-icon">PDF</div>
+              <div class="file-text">
+                <strong id="file-name">document.pdf</strong>
+                <span id="file-meta">0 B</span>
+              </div>
+              <button class="icon-button" id="remove-file" type="button" aria-label="移除文件">×</button>
+            </div>
+
+            <button class="primary" id="decode" type="button" disabled>
+              <span>开始识别</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M6 10h8" />
+              </svg>
+            </button>
+            <p class="fine-print">解析在本机完成；大文件或扫描件可能需要几十秒。</p>
+            <div id="decode-status" class="status" hidden></div>
+          </div>
+
+          <div class="card result-card">
+            <div class="card-heading preview-heading">
+              <div>
+                <p class="kicker">OUTPUT</p>
+                <h2>识别结果</h2>
+              </div>
+              <span id="result-summary" class="summary-pill">尚无结果</span>
+            </div>
+            <div id="result-content" class="result-content">
+              <div class="empty-state">
+                <span class="empty-glyph" aria-hidden="true">⌁</span>
+                <p>上传打印好的 PDF</p>
+                <p class="muted">识别后会按二维码里的序号自动拼回原文</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes">
+        <div class="note">
+          <span>01</span>
+          <h3>分块自带编号</h3>
+          <p>每块记录 <code>序号/总数</code>、文档 CRC 与块 CRC。扫描顺序打乱也能还原。</p>
+        </div>
+        <div class="note">
+          <span>02</span>
+          <h3>缺块会明确提示</h3>
+          <p>识别后校验长度与 CRC；缺哪一块、哪一块损坏，会列出具体编号。</p>
+        </div>
+        <div class="note">
+          <span>03</span>
+          <h3>数据不出浏览器</h3>
+          <p>生成与识别均在本地完成，可直接部署为 Cloudflare Pages 静态站点。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>QR A4 Transfer</span>
+      <span>纯前端 · 可离线 · UTF-8</span>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
