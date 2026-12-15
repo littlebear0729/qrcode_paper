@@ -167,7 +167,7 @@ function makePreviewPage(
   head.className = "paper-head";
   const title = document.createElement("span");
   title.className = "paper-title";
-  title.textContent = "QR A4 TRANSFER";
+  title.textContent = "QRCODE_PAPER";
   const pageLabel = document.createElement("span");
   pageLabel.className = "paper-page";
   pageLabel.textContent = `PAGE ${plan.pageNumber} / ${plan.totalPages}`;
@@ -266,7 +266,7 @@ async function generate(): Promise<void> {
     renderStatus(genStatus, "正在写入 A4 PDF…", "info", 82);
     const bytes = await buildPdf(doc, pages, layout);
     const blob = new Blob([bytes.slice().buffer], { type: "application/pdf" });
-    const filename = `qr-a4-${doc.id}.pdf`;
+    const filename = `qrcode_paper-${doc.id}.pdf`;
 
     if (lastPdfUrl) URL.revokeObjectURL(lastPdfUrl);
     lastPdfUrl = URL.createObjectURL(blob);
@@ -451,7 +451,7 @@ function downloadText(text: string, docId: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `qr-a4-restored-${docId}.txt`;
+  anchor.download = `qrcode_paper-restored-${docId}.txt`;
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

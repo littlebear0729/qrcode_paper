@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "qr-a4-transfer",
+      "name": "qrcode_paper",
       "dependencies": {
         "pdf-lib": "^1.17.1",
         "pdfjs-dist": "^5.4.530",

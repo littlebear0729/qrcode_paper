@@ -1,4 +1,4 @@
-# QR A4 Transfer
+# qrcode_paper
 
 把一长串纯文本分块编码成二维码，按 A4 排版导出 PDF；反过来，上传 PDF 识别二维码并还原原文。所有处理都在浏览器本地完成，可直接部署为 Cloudflare Pages 静态站点。
 

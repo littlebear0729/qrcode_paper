@@ -24,10 +24,10 @@ export async function buildPdf(
   layout: LayoutSpec,
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`QR A4 Transfer ${doc.id}`);
+  pdf.setTitle(`qrcode_paper ${doc.id}`);
   pdf.setSubject("Chunked QR code transfer sheet");
-  pdf.setCreator("QR A4 Transfer");
-  pdf.setProducer("QR A4 Transfer (local browser)");
+  pdf.setCreator("qrcode_paper");
+  pdf.setProducer("qrcode_paper (local browser)");
   pdf.setCreationDate(new Date());
 
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -39,7 +39,7 @@ export async function buildPdf(
     const page = pdf.addPage([pageW, pageH]);
     const top = (mmFromTop: number) => pageH - mm(mmFromTop);
 
-    page.drawText("QR A4 TRANSFER", {
+    page.drawText("QRCODE_PAPER", {
       x: mm(MARGIN_MM),
       y: top(15.6),
       size: 13,
